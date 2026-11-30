@@ -1,5 +1,6 @@
 """Render the Japanese–Latin display specimen; no font files are modified."""
 import argparse
+import unicodedata
 from pathlib import Path
 
 from fontTools.ttLib import TTFont
@@ -54,36 +55,61 @@ def make_card(zen):
     return card
 
 
+def baseline_mask(text, face, cmap, y_scale=1.0):
+    """Return visible ink and its actual vertical offset from the baseline."""
+    missing = sorted(set(map(ord, text)) - cmap)
+    if missing:
+        raise ValueError("Missing characters: " + ", ".join(f"U+{cp:04X}" for cp in missing))
+    left, top, right, bottom = face.getbbox(text, anchor="ls")
+    mask = Image.new("L", (right - left + 16, bottom - top + 16))
+    ImageDraw.Draw(mask).text((8 - left, 8 - top), text, font=face, anchor="ls", fill=255)
+    ink = mask.getbbox()
+    mask = mask.crop(ink)
+    if y_scale != 1.0:
+        mask = mask.resize((mask.width, round(mask.height * y_scale)), Image.Resampling.LANCZOS)
+    return mask, round((top + ink[1] - 8) * y_scale)
+
+
 def make_prose(zen):
-    """Set actual mixed runs on a shared baseline."""
-    page = Image.new("RGB", (1000, 640), CREAM)
+    """Set short horizontal prose with optical Japanese spacing."""
+    page = Image.new("RGB", (1000, 472), CREAM)
     latin_chars, zen_chars = coverage(LATIN), coverage(zen)
     title = ink_mask("形と動きの観察", zen, zen_chars, 62, .90)
-    page.paste(INK, (72, 60), title)
+    page.paste(INK, (72, 52), title)
+    body_zen = ImageFont.truetype(str(zen), 37)
+    body_latin = ImageFont.truetype(str(LATIN), 40)
     lines = [
-        ("展示", "Objects in Motion", "では、形が動くことで"),
-        ("見え方がどう変わるかを観察します。"),
-        ("会場には", "3", "つの模型があり、同じ形でも"),
-        ("光の角度で輪郭や影が違って見えます。"),
-        ("気になるものは、少し離れたところから"),
-        ("もう一度見てください。"),
+        (("展示のテーマは", "Objects in Motion", "です。"), 172),
+        (("まず", "Open Studio", "で模型の動きを見てから、"), 226),
+        (("次の", "Sketch Room", "で、気になる形を描きます。"), 280),
+        (("最後の", "Light Lab", "では、", "3", "つの模型を照らし、"), 334),
+        (("光の角度で輪郭や影がどう変わるかを比べます。",), 388),
     ]
-    for row, segments in enumerate(lines):
-        x = 72
-        baseline = 202 + row * 56
-        for segment in segments:
-            is_latin = segment.isascii()
-            font = LATIN if is_latin else zen
-            size = 42 if is_latin else 39
-            scale = 1.0 if is_latin else .90
-            cmap = latin_chars if is_latin else zen_chars
-            run = ink_mask(segment, font, cmap, size, scale)
-            face = ImageFont.truetype(str(font), size)
-            left, top, _, _ = face.getbbox(segment, anchor="ls")
-            if x + left + run.width > page.width - 66:
-                raise ValueError(f"Prose overflow: {segments}")
-            page.paste(INK, (round(x + left), baseline + round(top * scale)), run)
-            x += face.getlength(segment) + 8
+    for segments, baseline in lines:
+        x = 72.0
+        for index, segment in enumerate(segments):
+            if segment.isascii():
+                # Keep the font's own spacing and kerning inside Latin words.
+                run, top = baseline_mask(segment, body_latin, latin_chars)
+                word = not segment.isdigit()
+                x += 8 if word else 1
+                page.paste(INK, (round(x), baseline + top), run)
+                x += run.width + (11 if word else 4)
+                continue
+            for ch in segment:
+                run, top = baseline_mask(ch, body_zen, zen_chars)
+                narrow = unicodedata.name(ch).startswith(("HIRAGANA", "KATAKANA"))
+                if ch in "、。":
+                    # Attach punctuation to the preceding phrase; leave the pause after it.
+                    x -= 2
+                    step = run.width + 8
+                else:
+                    step = max(run.width + 4.2, 24 if narrow else 29)
+                inset = 0 if ch in "、。" or index == 0 and x == 72 else (step - run.width) / 2
+                if x + inset + run.width > page.width - 66:
+                    raise ValueError(f"Prose overflow: {segments}")
+                page.paste(INK, (round(x + inset), baseline + top), run)
+                x += step
     return page
 
 

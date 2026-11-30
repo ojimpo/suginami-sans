@@ -43,3 +43,8 @@ python scripts/package_release.py
 - `python scripts/make_mixed_specimen.py --zen-font /path/to/ZenKakuGothicAntique-Bold.ttf` で生成し、同じ環境で再生成したPNGがバイト一致。両書体の収録文字、描画の収まりと行の重なりは生成時に確認。
 - 原寸・160px・64pxを目視確認。160pxの和文の字面高は約10.7px、月日は約14.9px。64pxの和文の全文可読性や、利用先ごとのCSS表示は検証対象外。
 - 案内ページの相対リンクとPNGを検証。フォント本体・編集原本・既存Releaseに変更なし。
+
+### 文章見本の字間修正（2026-11-30）
+
+- 使用した Zen Kaku Gothic Antique Bold に `palt` がなく、指定の有無で和文の字送りが変わらないことを確認。画像の短い和文だけを字面基準で調整し、句読点、英語名、数字の境目を目視確認した。汎用の和文組版エンジンとしては検証していない。
+- 両見本の再生成結果を照合し、見出し・日付の既存見本はバイト不変。READMEの画像リンクが両方とも存在することを確認した。
