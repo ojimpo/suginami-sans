@@ -31,7 +31,13 @@ ZIPには、見出し・リード・187語の3段落を組んだ画像とHTMLの
 
 欧文・数字には **Suginami Sans Extended Bold**、和文には **Zen角ゴシック Antique Bold（700）** を推奨します。短い見出しでは、和文だけを組版時に縦90%にすると横に広い欧文と合わせやすくなります。
 
-[和欧混植の見本と推奨設定](docs/MIXED_TYPESETTING.md) · [見本画像](proofs/mixed-japanese-latin.png)
+たとえば、展示名 `Objects in Motion` が日本語の案内文に入るときは、英字と数字にSuginami Sansを使い、和文だけをZen角ゴシック Antiqueで組みます。見出しで使った組み合わせを短い導入文に持ち込むと、文字の切り替わりと読み進めるリズムを確かめられます。
+
+![和文の案内文に英語の展示名と数字を混ぜた見本](proofs/mixed-japanese-latin-prose.png)
+
+![同じ書体で組んだ見出しと日付。160pxと64pxの縮小例付き](proofs/mixed-japanese-latin.png)
+
+[和欧混植の推奨設定と再生成方法](docs/MIXED_TYPESETTING.md)
 
 ## ビルドと検証
 
