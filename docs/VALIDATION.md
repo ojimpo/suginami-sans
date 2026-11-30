@@ -37,3 +37,9 @@ python scripts/package_release.py
 検証は指定したサイズ・位置・レンダラーでの結果です。穴数はalpha閾値128の4近傍背景による検査で、あらゆる描画環境を保証しません。ヒンティング、独立した厳密な曲線自己交差判定、WindowsへインストールしたWord/Adobe等での動作は未検証です。I/lは同形です。可変版・別スタイルは未設計です。
 
 公開時のライセンス・旧版比較はOFL_VALIDATION.json、公開範囲・Release添付の認証なし取得はGITHUB_RELEASE.jsonに記録します。過去の「バイト不変」は0.105の見本整備時の結果で、0.106のバイナリにはOFLの全文等が追加されています。
+
+## 和欧混植見本（2026-11-30）
+
+- `python scripts/make_mixed_specimen.py --zen-font /path/to/ZenKakuGothicAntique-Bold.ttf` で生成し、同じ環境で再生成したPNGがバイト一致。両書体の収録文字、描画の収まりと行の重なりは生成時に確認。
+- 原寸・160px・64pxを目視確認。160pxの和文の字面高は約10.7px、月日は約14.9px。64pxの和文の全文可読性や、利用先ごとのCSS表示は検証対象外。
+- 案内ページの相対リンクとPNGを検証。フォント本体・編集原本・既存Releaseに変更なし。

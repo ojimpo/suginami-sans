@@ -27,6 +27,12 @@ ZIPには、見出し・リード・187語の3段落を組んだ画像とHTMLの
 
 利用方法は [docs/USAGE.md](docs/USAGE.md)、制作経緯は [docs/PROVENANCE.md](docs/PROVENANCE.md) を参照してください。**SIL Open Font License 1.1（OFL-1.1）** で配布します。商用利用・Web組み込み・改変・再配布が可能です。フォントの再配布には著作権表示とOFLを維持してください。予約フォント名は指定していません。[OFL全文](OFL.txt)と[ライセンスの説明](docs/LICENSING.md)を参照してください。
 
+## 日本語と組むとき
+
+欧文・数字には **Suginami Sans Extended Bold**、和文には **Zen角ゴシック Antique Bold（700）** を推奨します。短い見出しでは、和文だけを組版時に縦90%にすると横に広い欧文と合わせやすくなります。
+
+[和欧混植の見本と推奨設定](docs/MIXED_TYPESETTING.md) · [見本画像](proofs/mixed-japanese-latin.png)
+
 ## ビルドと検証
 
 Python 3.12以上を使い、依存はプロジェクト内の仮想環境へ入れます。Windowsの例：
